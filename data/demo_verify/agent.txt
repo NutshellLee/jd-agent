@@ -1,0 +1,12 @@
+问题: 深圳 AI Agent 岗位要求什么经验
+  ⟳ [1] search_jobs({"query": "深圳 AI Agent 岗位 经验要求", "k": 5})
+     → {'jobs': [{'company': '深圳市易京科技', 'title': 'AI Agent 工程师 / 技术负责人', 'salary': '20-40K', 'exp': '3-5年',
+  [1] search_jobs · 12056.599999999999ms · 用户询问深圳 AI Agent 岗位的经验要求，需要先检索相关岗位，拿到经验/学历/薪资等字段后再总结
+  [2] final · 7585.9ms · 已检索到岗位，结果包含经验、学历和薪资字段，无需再调用工具，直接总结经验要求。
+
+回答: 深圳 AI Agent 岗位的典型经验要求是 3-5 年，学历要求本科及以上；例如 AI Agent 工程师/技术负责人要求 3-5 年经验、本科，薪资 20-40K（来源：深圳市易京科技 | AI Agent 工程师 / 技术负责人）。
+
+总耗时 19.6s · 步数 2
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:  81%|████████  | 251/310 [00:00<00:00, 2502.62it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 2522.11it/s]
+Loading weights:   0%|          | 0/393 [00:00<?, ?it/s]Loading weights:   2%|▏         | 9/393 [00:00<00:08, 46.90it/s]Loading weights: 100%|██████████| 393/393 [00:00<00:00, 1897.82it/s]

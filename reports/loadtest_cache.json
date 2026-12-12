@@ -1,0 +1,57 @@
+{
+ "total": 200,
+ "ok": 200,
+ "errors": 0,
+ "workers": 20,
+ "wall_s": 0.15,
+ "qps": 1324.58,
+ "p50": 0.013,
+ "p95": 0.021,
+ "p99": 0.032,
+ "max": 0.038,
+ "cache_hits": 200,
+ "degraded": 0,
+ "slowest": [
+  {
+   "q": "深圳有哪些 AI 岗位",
+   "dt": 0.038,
+   "ok": true,
+   "cached": true,
+   "degraded": false,
+   "chars": 463
+  },
+  {
+   "q": "3-5 年经验的岗位有多少",
+   "dt": 0.036,
+   "ok": true,
+   "cached": true,
+   "degraded": false,
+   "chars": 34
+  },
+  {
+   "q": "本科的岗位有哪些",
+   "dt": 0.032,
+   "ok": true,
+   "cached": true,
+   "degraded": false,
+   "chars": 370
+  },
+  {
+   "q": "南山区有哪些岗位",
+   "dt": 0.028,
+   "ok": true,
+   "cached": true,
+   "degraded": false,
+   "chars": 351
+  },
+  {
+   "q": "有哪些要求博士的岗位",
+   "dt": 0.027,
+   "ok": true,
+   "cached": true,
+   "degraded": false,
+   "chars": 397
+  }
+ ],
+ "mode": "rule"
+}

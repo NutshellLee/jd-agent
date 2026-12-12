@@ -1,0 +1,57 @@
+{
+ "total": 200,
+ "ok": 200,
+ "errors": 0,
+ "workers": 20,
+ "wall_s": 29.28,
+ "qps": 6.83,
+ "p50": 2.788,
+ "p95": 4.041,
+ "p99": 4.607,
+ "max": 5.051,
+ "cache_hits": 0,
+ "degraded": 0,
+ "slowest": [
+  {
+   "q": "有哪些大厂的 AI 岗位",
+   "dt": 5.051,
+   "ok": true,
+   "cached": false,
+   "degraded": false,
+   "chars": 437
+  },
+  {
+   "q": "本科的岗位有哪些",
+   "dt": 4.686,
+   "ok": true,
+   "cached": false,
+   "degraded": false,
+   "chars": 370
+  },
+  {
+   "q": "本科的岗位有哪些",
+   "dt": 4.607,
+   "ok": true,
+   "cached": false,
+   "degraded": false,
+   "chars": 370
+  },
+  {
+   "q": "有哪些要求博士的岗位",
+   "dt": 4.095,
+   "ok": true,
+   "cached": false,
+   "degraded": false,
+   "chars": 397
+  },
+  {
+   "q": "深圳有哪些 AI 岗位",
+   "dt": 4.078,
+   "ok": true,
+   "cached": false,
+   "degraded": false,
+   "chars": 463
+  }
+ ],
+ "mode": "rule"
+}

@@ -1,0 +1,10 @@
+services:
+  jd-agent:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models   # Qwen3-Embedding-0.6B（首次运行自动下载到本地再挂载）
+      - ./data:/app/data       # 数据与 traces
+    environment:
+      - JD_ACCESS_KEY=        # 设置后 /chat 需要 x-access-key 头

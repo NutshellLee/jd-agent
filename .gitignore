@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 密钥
+.env
+.env.local
+
+# 浏览器登录态（BOSS cookie，绝不入库）
+.edge-profile/
+
+# 日志
+*.log
+
+# 数据与索引：只在本地保留，不随仓库分发
+data/*.json
+data/rating_sheet.md
+data/*.jsonl
+data/traces.jsonl
+data/shots/
+data/kw_expand/
+data/kw_url/
+index/
+models/
+
+# 保留：抓取方法说明与验证样例
+!data/SCRAPING.md
+!data/filters.json
+!data/demo_verify/
+
+# 备份与临时文件
+*.bak
+*.bak-*
+.dl_*.py
+data/_upload_*
+
+# v1 公开前排除（个人数据）
+data/resume_text.txt
+reports/audit.jsonl
+reports/resume_gap_2026-12.md
+scripts/_tmp_*.py
+# 不随仓库分发
+*.mjs
+data/SCRAPING.md
