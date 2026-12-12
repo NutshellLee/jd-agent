@@ -125,8 +125,47 @@ def strip_conditions(q, p):
     sem = re.sub(r"[，,。；;]\s*", " ", sem).strip()
     return sem or q
 
+TECH_KW = ["Milvus", "RAG", "LangChain", "LangGraph", "vLLM", "TensorRT", "Docker", "K8s",
+           "Kubernetes", "向量数据库", "多模态", "医疗影像", "金融风控", "工业质检",
+           "跨境电商", "数字人", "论文", "语音识别", "微调", "Agent"]
+KW_ALIAS = {"向量数据库": ["milvus", "faiss", "qdrant", "weaviate", "pgvector", "向量数据库", "向量检索", "chroma", "elasticsearch", "milvus"],
+            "Milvus": ["milvus"],
+            "LangChain": ["langchain"],
+            "LangGraph": ["langgraph"],
+            "vLLM": ["vllm"],
+            "TensorRT": ["tensorrt", "trt"],
+            "RAG": ["rag", "检索增强", "知识库", "检索问答"],
+            "Agent": ["agent", "智能体"],
+            "K8s": ["k8s", "kubernetes"],
+            "Docker": ["docker", "容器"],
+            "微调": ["微调", "finetune", "fine-tune", "lora"],
+            "论文": ["论文", "paper", "发表"],
+            "医疗影像": ["医疗", "影像", "ct", "mri", "医学"],
+            "金融风控": ["风控", "金融", "信贷", "反欺诈"],
+            "工业质检": ["质检", "工业", "缺陷检测"],
+            "跨境电商": ["跨境", "电商", "出海"],
+            "数字人": ["数字人", "虚拟人", "avatar"],
+            "语音识别": ["语音识别", "asr", "语音转写"],
+            "多模态": ["多模态", "multimodal", "vlm"],}
+def want_kw(q):
+    return [k for k in TECH_KW if k in q]
+def _kw_hit(m, kws):
+    low = ((m.get("jd") or "") + " " + (m.get("title") or "")).lower()
+    for kw in kws:
+        if not any(a in low for a in KW_ALIAS.get(kw, [kw.lower()])):
+            return False
+    return True
+
 def search_filtered(q, k=5):
     p = parse_query(q)
+    if os.environ.get("JD_LLM_PARSE", "1") == "1" and any(w in q for w in ("不要求", "不要", "不想", "没有", "别看", "别推")):
+        try:
+            import query_plan as _qp
+            _pl = _qp.parse_llm(q)
+            if _pl.get("exclude"):
+                p["exclude"] = list(p.get("exclude") or []) + _pl["exclude"]
+        except Exception:
+            pass
     # 软性能力词：直接查字段
     SOFT_WORDS = ["产品思维", "沟通", "英语", "带团队", "抗压", "主动", "学习能力", "逻辑思维"]
     p["soft"] = [w for w in SOFT_WORDS if w in q]
@@ -136,6 +175,8 @@ def search_filtered(q, k=5):
     if extra:
         sem = (sem + " " + " ".join(extra)).strip()
     mask, reasons = [], {}
+    mask_nokw = []
+    KWS = want_kw(q)
     for d in docs:
         m = meta_by_url.get(d.get("url"), {})
         txt = ((m.get("jd") or "") + " " + (m.get("title") or "") + " " + (m.get("area") or ""))
@@ -204,7 +245,7 @@ def search_filtered(q, k=5):
                 if not any(t in fw or t in jd for t in terms):
                     ok = False; break
             if not ok: reasons["welfare"] = reasons.get("welfare", 0) + 1
-        if ok and p.get("soft_groups") and os.environ.get("JD_SOFT_HARD", "1") == "1":
+        if ok and p.get("soft_groups") and os.environ.get("JD_SOFT_HARD", "0") == "1":
             f = FIELDS.get(m.get("url"), {})
             jd = m.get("jd") or ""
             fsoft = f.get("soft") or []
@@ -218,8 +259,15 @@ def search_filtered(q, k=5):
                 if ex in t2:
                     ok = False; break
             if not ok: reasons["exclude"] = reasons.get("exclude", 0) + 1
-        mask.append(ok)
+        kw_ok = _kw_hit(m, KWS) if KWS else True
+        if not kw_ok:
+            reasons["keyword"] = reasons.get("keyword", 0) + 1
+        mask_nokw.append(ok)
+        mask.append(ok and kw_ok)
     idxs = [i for i, ok in enumerate(mask) if ok]
+    if not idxs and KWS:
+        idxs = [i for i, ok in enumerate(mask_nokw) if ok]
+        reasons["kw_fallback"] = 1
     if not idxs:
         return [], p, sem, 0, reasons
     qv = encode(sem, is_query=True)
@@ -238,6 +286,14 @@ def search_filtered(q, k=5):
         d = docs[i]
         m = meta_by_url.get(d.get("url"), {})
         res.append((float(scores[0][o]), m))
+    if p.get("soft_groups") and len(res) > 1:
+        hits = []
+        for rank, (sc, m) in enumerate(res):
+            blob = (m.get("jd") or "") + (m.get("title") or "")
+            h = any(any(w in blob for w in g) for g in p["soft_groups"])
+            hits.append((0 if h else 1, rank, sc, m))
+        hits.sort()
+        res = [(sc, m) for _, _, sc, m in hits]
     return res, p, sem, len(idxs), reasons
 
 if __name__ == "__main__":
