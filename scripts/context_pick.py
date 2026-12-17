@@ -23,9 +23,11 @@ def budget(task):
     }
     return table.get(backend(), table["api"]).get(task, 4000)
 
-def load():
-    store = json.load(open(STORE, encoding="utf-8"))
-    digest = json.load(open(DIGEST, encoding="utf-8"))
+def load(store=None, digest=None):
+    if store is None:
+        store = json.load(open(STORE, encoding="utf-8"))
+    if digest is None:
+        digest = json.load(open(DIGEST, encoding="utf-8"))
     return store, digest
 
 def resume_digest_text(digest):
@@ -37,8 +39,12 @@ def pick_sections(question, digest, store):
     want = []
     if any(w in q for w in ("技能", "技术栈", "会什么", "掌握")):
         want.append("技术栈")
+    if any(w in q for w in ("优势", "亮点")):
+        want.append("核心优势")
     if any(w in q for w in ("项目", "做过", "经验", "落地", "交付")):
         want.append("工作经历")
+        want.append("项目作品")
+        want.append("项目经历")
     if any(w in q for w in ("学历", "学校", "硕士", "本科")):
         want.append("教育背景")
     if any(w in q for w in ("英语", "语言")):
@@ -51,9 +57,9 @@ def pick_sections(question, digest, store):
             break
     return out
 
-def assemble(task, question, state_text="", history_text="", jd_text="", search_text=""):
+def assemble(task, question, state_text="", history_text="", jd_text="", search_text="", store=None, digest=None):
     """返回 (prompt 文本, tokens, 明细)"""
-    store, digest = load()
+    store, digest = load(store, digest)
     cap = budget(task)
     parts = []          # (name, text, priority_cut_order)
     parts.append(("问题", "用户问题：%s" % question, 0))

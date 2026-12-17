@@ -7,8 +7,8 @@ ROOT = r"D:\Study\projects\jd-agent"
 SRC = os.path.join(ROOT, "data", "resume_text.txt")
 OUT = os.path.join(ROOT, "data", "context_store.json")
 
-HEADERS = ("个人优势", "基本信息", "教育背景", "技术栈", "技能", "工作经历", "项目经历",
-           "实习经历", "语言能力", "其他", "荣誉", "证书")
+HEADERS = ("个人优势", "核心优势", "基本信息", "教育背景", "技术栈", "技能", "工作经历", "项目经历",
+           "项目作品", "实习经历", "语言能力", "其他", "荣誉", "证书")
 
 def split_sections(text):
     lines = [l.rstrip() for l in text.splitlines()]
@@ -32,11 +32,12 @@ def split_sections(text):
         out.append({"id": "resume%02d" % i, "title": sec["title"], "text": body})
     return out
 
-text = open(SRC, encoding="utf-8").read()
-secs = split_sections(text)
-data = {"updated": time.strftime("%Y-%m-%d %H:%M:%S"), "source": "data/resume_text.txt", "sections": secs}
-json.dump(data, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-print("分段 %d 个，写入 %s" % (len(secs), OUT))
-for s in secs:
-    print("  %-8s %-10s %4d 字 | %s" % (s["id"], s["title"], len(s["text"]),
-                                         s["text"][:40].replace("\n", " ")))
+if __name__ == "__main__":
+    text = open(SRC, encoding="utf-8").read()
+    secs = split_sections(text)
+    data = {"updated": time.strftime("%Y-%m-%d %H:%M:%S"), "source": "data/resume_text.txt", "sections": secs}
+    json.dump(data, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("分段 %d 个，写入 %s" % (len(secs), OUT))
+    for s in secs:
+        print("  %-8s %-10s %4d 字 | %s" % (s["id"], s["title"], len(s["text"]),
+                                             s["text"][:40].replace("\n", " ")))

@@ -701,12 +701,21 @@ def run_agent(question, resume_text="", history=None, verbose=True):
     history_text = ""
     if history:
         history_text = "\n".join(f"用户：{q}\n助手：{a}" for q, a in history)
+    _rc = None
+    if resume_text:
+        try:
+            import resume_context
+            _rc = resume_context.get_resume_context(resume_text)
+        except Exception:
+            _rc = None
     for step in range(MAX_STEPS):
         t0 = time.time()
         try:
             import context_pick as _cp
             _state = ("简历已载入（%d 字）" % len(resume_text)) if resume_text else "无简历"
-            _body, _tok, _detail = _cp.assemble("plan", question, state_text=_state, history_text=history_text)
+            _body, _tok, _detail = _cp.assemble("plan", question, state_text=_state, history_text=history_text,
+                                                store={"sections": _rc["sections"]} if _rc else None,
+                                                digest=_rc["digest"] if _rc else None)
         except Exception:
             _body = "对话历史：%s\n用户问题：%s" % ((history_text or "无")[:1500], question)
         prompt = PLAN_SYS.format(TOOLS=json.dumps(TOOLS, ensure_ascii=False)) + "\n\n" + _body + "\n下一步？"
@@ -715,7 +724,9 @@ def run_agent(question, resume_text="", history=None, verbose=True):
                 import context_pick as _cp2
                 _st2 = ("简历已载入（%d 字）" % len(resume_text)) if resume_text else "无简历"
                 _body2, _tok2, _d2 = _cp2.assemble("answer", question, state_text=_st2,
-                                                    history_text=history_text, search_text=history_text)
+                                                    history_text=history_text, search_text=history_text,
+                                                    store={"sections": _rc["sections"]} if _rc else None,
+                                                    digest=_rc["digest"] if _rc else None)
                 prompt = ("你是求职助手。根据已有工具结果直接回答，只输出回答文本，不要调用工具。\n" + _body2)
             except Exception:
                 prompt = ("你是求职助手。根据下面已有的工具结果，直接回答用户问题，只输出回答文本，不要调用工具。\n"

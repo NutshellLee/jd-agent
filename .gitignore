@@ -44,3 +44,8 @@ scripts/_tmp_*.py
 # 不随仓库分发
 *.mjs
 data/SCRAPING.md
+
+# 本地生成的简历上下文缓存、练习目录、本机快捷方式
+data/context_cache/
+labs/
+edit_jd.bat
